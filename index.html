@@ -1,1 +1,241 @@
 
+
+<!DOCTYPE html>
+
+<html lang="fr">
+
+<head>
+
+<meta charset="UTF-8">
+
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<title>POLYGO</title>
+
+<style>
+
+*{box-sizing:border-box}
+
+body{
+
+  margin:0;
+
+  font-family:Arial,sans-serif;
+
+  background:#f1f5ff;
+
+  color:#172554;
+
+}
+
+header{
+
+  background:#3157e8;
+
+  color:white;
+
+  padding:25px;
+
+  text-align:center;
+
+}
+
+header h1{font-size:36px;margin:5px}
+
+main{
+
+  max-width:500px;
+
+  margin:25px auto;
+
+  padding:15px;
+
+}
+
+.card{
+
+  background:white;
+
+  padding:22px;
+
+  border-radius:20px;
+
+  margin-bottom:18px;
+
+  box-shadow:0 4px 15px #0001;
+
+}
+
+button{
+
+  width:100%;
+
+  padding:16px;
+
+  margin:7px 0;
+
+  border:0;
+
+  border-radius:12px;
+
+  background:#3157e8;
+
+  color:white;
+
+  font-size:17px;
+
+  font-weight:bold;
+
+}
+
+button:active{opacity:.8}
+
+#lesson{font-size:22px;color:#3157e8}
+
+.small{color:#64748b}
+
+</style>
+
+</head>
+
+<body>
+
+<header>
+
+<h1>🌍 POLYGO</h1>
+
+<p>Apprends une langue chaque jour !</p>
+
+</header>
+
+<main>
+
+<div class="card">
+
+<h2>Bienvenue sur POLYGO !</h2>
+
+<p>Choisis la langue que tu veux apprendre :</p>
+
+<button onclick="choose('fr')">🇫🇷 Français</button>
+
+<button onclick="choose('en')">🇬🇧 Anglais</button>
+
+<button onclick="choose('es')">🇪🇸 Espagnol</button>
+
+</div>
+
+<div class="card">
+
+<h2>📚 Ta première leçon</h2>
+
+<p class="small">Leçon 1 : Les salutations</p>
+
+<h2 id="lesson">Choisis une langue</h2>
+
+<p id="translation">Ta leçon apparaîtra ici.</p>
+
+<button onclick="speak()">🔊 Écouter la prononciation</button>
+
+</div>
+
+<div class="card">
+
+<h2>✏️ Petit exercice</h2>
+
+<p id="question">Comment dit-on Bonjour en anglais ?</p>
+
+<button onclick="answer(false)">Goodbye</button>
+
+<button onclick="answer(true)">Hello</button>
+
+<button onclick="answer(false)">Thank you</button>
+
+<p id="result"></p>
+
+</div>
+
+<div class="card">
+
+<h2>🏆 Tes progrès</h2>
+
+<p>Bonnes réponses : <strong id="score">0</strong></p>
+
+<p class="small">Continue à apprendre avec POLYGO !</p>
+
+</div>
+
+</main>
+
+<script>
+
+let language='en';
+
+let points=0;
+
+function choose(lang){
+
+ language=lang;
+
+ const lessons={
+
+ fr:['Bonjour !','Salutation en français'],
+
+ en:['Hello!','Greeting in English'],
+
+ es:['¡Hola!','Saludo en español']
+
+ };
+
+ document.getElementById('lesson').textContent=lessons[lang][0];
+
+ document.getElementById('translation').textContent=lessons[lang][1];
+
+ document.getElementById('question').textContent=
+
+ lang==='fr'?'Comment dit-on Hello en français ?':
+
+ lang==='es'?'Comment dit-on Hello en espagnol ?':
+
+ 'Comment dit-on Bonjour en anglais ?';
+
+ document.getElementById('result').textContent='';
+
+}
+
+function speak(){
+
+ const text=document.getElementById('lesson').textContent;
+
+ const speech=new SpeechSynthesisUtterance(text);
+
+ speech.lang={fr:'fr-FR',en:'en-GB',es:'es-ES'}[language];
+
+ speechSynthesis.speak(speech);
+
+}
+
+function answer(correct){
+
+ const result=document.getElementById('result');
+
+ if(correct){
+
+  points++;
+
+  document.getElementById('score').textContent=points;
+
+  result.textContent='🎉 Bravo ! Bonne réponse !';
+
+ }else{
+
+  result.textContent='Essaie encore !';
+
+ }
+
+}
+
+</script>
+
+</body>
+
+</html>
