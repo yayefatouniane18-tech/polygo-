@@ -10,6 +10,8 @@
 
 <meta name="viewport" content="width=device-width, initial-scale=1">
 
+<meta name="theme-color" content="#3157e8">
+
 <title>POLYGO</title>
 
 <style>
@@ -18,81 +20,71 @@
 
 body{
 
-  margin:0;
+ margin:0;font-family:Arial,sans-serif;
 
-  font-family:Arial,sans-serif;
-
-  background:#f1f5ff;
-
-  color:#172554;
+ background:#f1f5ff;color:#172554;
 
 }
 
 header{
 
-  background:#3157e8;
+ background:linear-gradient(135deg,#3157e8,#7048e8);
 
-  color:white;
-
-  padding:25px;
-
-  text-align:center;
+ color:white;text-align:center;padding:30px 15px;
 
 }
 
-header h1{font-size:36px;margin:5px}
+header h1{font-size:38px;margin:5px}
 
-main{
-
-  max-width:500px;
-
-  margin:25px auto;
-
-  padding:15px;
-
-}
+main{max-width:520px;margin:22px auto;padding:14px}
 
 .card{
 
-  background:white;
+ background:white;padding:22px;border-radius:20px;
 
-  padding:22px;
-
-  border-radius:20px;
-
-  margin-bottom:18px;
-
-  box-shadow:0 4px 15px #0001;
+ margin-bottom:18px;box-shadow:0 4px 15px #0001;
 
 }
 
 button{
 
-  width:100%;
+ width:100%;padding:15px;margin:6px 0;
 
-  padding:16px;
+ border:0;border-radius:12px;
 
-  margin:7px 0;
+ background:#3157e8;color:white;
 
-  border:0;
+ font-size:16px;font-weight:bold;
 
-  border-radius:12px;
-
-  background:#3157e8;
-
-  color:white;
-
-  font-size:17px;
-
-  font-weight:bold;
+ cursor:pointer;
 
 }
 
 button:active{opacity:.8}
 
-#lesson{font-size:22px;color:#3157e8}
+button.secondary{background:#e8edff;color:#3157e8}
 
-.small{color:#64748b}
+button:disabled{opacity:.5}
+
+h2{font-size:21px}
+
+#lesson{font-size:27px;color:#3157e8}
+
+.small{color:#64748b;font-size:14px}
+
+.progress{
+
+ background:#e2e8f0;height:12px;
+
+ border-radius:20px;overflow:hidden;
+
+}
+
+#bar{height:100%;width:0;background:#3157e8}
+
+#result{font-weight:bold;min-height:25px}
+
+footer{text-align:center;color:#64748b;padding:20px}
 
 </style>
 
@@ -112,9 +104,9 @@ button:active{opacity:.8}
 
 <div class="card">
 
-<h2>Bienvenue sur POLYGO !</h2>
+<h2>👋 Bienvenue sur Polygo</h2>
 
-<p>Choisis la langue que tu veux apprendre :</p>
+<p>Choisis ta langue :</p>
 
 <button onclick="choose('fr')">🇫🇷 Français</button>
 
@@ -126,83 +118,193 @@ button:active{opacity:.8}
 
 <div class="card">
 
-<h2>📚 Ta première leçon</h2>
+<h2>📚 Ta leçon</h2>
 
-<p class="small">Leçon 1 : Les salutations</p>
+<p class="small" id="lessonNumber">Choisis une langue pour commencer</p>
 
-<h2 id="lesson">Choisis une langue</h2>
+<h2 id="lesson">Bienvenue !</h2>
 
-<p id="translation">Ta leçon apparaîtra ici.</p>
+<p id="translation">Apprends le français, l'anglais et l'espagnol.</p>
 
-<button onclick="speak()">🔊 Écouter la prononciation</button>
+<button onclick="speak()">🔊 Écouter</button>
+
+<button class="secondary" onclick="nextLesson()">Leçon suivante ➜</button>
 
 </div>
 
 <div class="card">
 
-<h2>✏️ Petit exercice</h2>
+<h2>✏️ Exercice</h2>
 
-<p id="question">Comment dit-on Bonjour en anglais ?</p>
+<p id="question">Choisis une langue pour commencer.</p>
 
-<button onclick="answer(false)">Goodbye</button>
-
-<button onclick="answer(true)">Hello</button>
-
-<button onclick="answer(false)">Thank you</button>
+<div id="answers"></div>
 
 <p id="result"></p>
 
+<button class="secondary" onclick="newQuestion()">Nouvelle question</button>
+
 </div>
 
 <div class="card">
 
-<h2>🏆 Tes progrès</h2>
+<h2>🏆 Mes progrès</h2>
 
 <p>Bonnes réponses : <strong id="score">0</strong></p>
 
-<p class="small">Continue à apprendre avec POLYGO !</p>
+<p>Questions répondues : <strong id="total">0</strong></p>
+
+<div class="progress"><div id="bar"></div></div>
+
+<p class="small">Continue tes efforts !</p>
 
 </div>
 
 </main>
 
+<footer>© 2026 POLYGO — Apprendre sans limites 🌍</footer>
+
 <script>
+
+const lessons={
+
+fr:[
+
+['Bonjour','Pour saluer quelqu’un.'],
+
+['Merci','Pour remercier quelqu’un.'],
+
+['Au revoir','Pour dire à bientôt.'],
+
+['Comment vas-tu ?','Pour demander des nouvelles.']
+
+],
+
+en:[
+
+['Hello','Bonjour'],
+
+['Thank you','Merci'],
+
+['Goodbye','Au revoir'],
+
+['How are you?','Comment vas-tu ?']
+
+],
+
+es:[
+
+['Hola','Bonjour'],
+
+['Gracias','Merci'],
+
+['Adiós','Au revoir'],
+
+['¿Cómo estás?','Comment vas-tu ?']
+
+]
+
+};
+
+const quizzes={
+
+fr:[
+
+{q:'Comment dit-on Hello en français ?',a:['Bonjour','Merci','Au revoir'],c:0},
+
+{q:'Comment dit-on Thank you en français ?',a:['Bonsoir','Merci','Salut'],c:1},
+
+{q:'Comment dit-on Goodbye en français ?',a:['Bonjour','Merci','Au revoir'],c:2}
+
+],
+
+en:[
+
+{q:'Comment dit-on Bonjour en anglais ?',a:['Goodbye','Hello','Thank you'],c:1},
+
+{q:'Comment dit-on Merci en anglais ?',a:['Please','Hello','Thank you'],c:2},
+
+{q:'Comment dit-on Au revoir en anglais ?',a:['Goodbye','Hello','Thanks'],c:0}
+
+],
+
+es:[
+
+{q:'Comment dit-on Bonjour en espagnol ?',a:['Gracias','Hola','Adiós'],c:1},
+
+{q:'Comment dit-on Merci en espagnol ?',a:['Gracias','Hola','Adiós'],c:0},
+
+{q:'Comment dit-on Au revoir en espagnol ?',a:['Hola','Gracias','Adiós'],c:2}
+
+]
+
+};
 
 let language='en';
 
-let points=0;
+let lessonIndex=0;
+
+let questionIndex=0;
+
+let points=Number(localStorage.getItem('polygo_points'))||0;
+
+let total=Number(localStorage.getItem('polygo_total'))||0;
+
+let answered=false;
+
+function updateScore(){
+
+ document.getElementById('score').textContent=points;
+
+ document.getElementById('total').textContent=total;
+
+ document.getElementById('bar').style.width=
+
+ (total?Math.min(100,points/total*100):0)+'%';
+
+}
 
 function choose(lang){
 
  language=lang;
 
- const lessons={
+ lessonIndex=0;
 
- fr:['Bonjour !','Salutation en français'],
+ questionIndex=0;
 
- en:['Hello!','Greeting in English'],
+ showLesson();
 
- es:['¡Hola!','Saludo en español']
+ newQuestion();
 
- };
+}
 
- document.getElementById('lesson').textContent=lessons[lang][0];
+function showLesson(){
 
- document.getElementById('translation').textContent=lessons[lang][1];
+ const l=lessons[language][lessonIndex];
 
- document.getElementById('question').textContent=
+ document.getElementById('lesson').textContent=l[0];
 
- lang==='fr'?'Comment dit-on Hello en français ?':
+ document.getElementById('translation').textContent=l[1];
 
- lang==='es'?'Comment dit-on Hello en espagnol ?':
+ document.getElementById('lessonNumber').textContent=
 
- 'Comment dit-on Bonjour en anglais ?';
+ 'Leçon '+(lessonIndex+1)+' sur '+lessons[language].length;
 
- document.getElementById('result').textContent='';
+}
+
+function nextLesson(){
+
+ if(!language)return;
+
+ lessonIndex=(lessonIndex+1)%lessons[language].length;
+
+ showLesson();
 
 }
 
 function speak(){
+
+ if(!language)return;
 
  const text=document.getElementById('lesson').textContent;
 
@@ -210,29 +312,81 @@ function speak(){
 
  speech.lang={fr:'fr-FR',en:'en-GB',es:'es-ES'}[language];
 
+ speechSynthesis.cancel();
+
  speechSynthesis.speak(speech);
 
 }
 
-function answer(correct){
+function newQuestion(){
 
- const result=document.getElementById('result');
+ if(!language)return;
 
- if(correct){
+ const quiz=quizzes[language];
+
+ const item=quiz[questionIndex%quiz.length];
+
+ questionIndex++;
+
+ answered=false;
+
+ document.getElementById('question').textContent=item.q;
+
+ document.getElementById('result').textContent='';
+
+ const container=document.getElementById('answers');
+
+ container.innerHTML='';
+
+ item.a.forEach((answer,index)=>{
+
+  const button=document.createElement('button');
+
+  button.textContent=answer;
+
+  button.onclick=()=>checkAnswer(index,item.c,button);
+
+  container.appendChild(button);
+
+ });
+
+}
+
+function checkAnswer(choice,correct,button){
+
+ if(answered)return;
+
+ answered=true;
+
+ total++;
+
+ if(choice===correct){
 
   points++;
 
-  document.getElementById('score').textContent=points;
-
-  result.textContent='🎉 Bravo ! Bonne réponse !';
+  document.getElementById('result').textContent='🎉 Bravo ! Bonne réponse !';
 
  }else{
 
-  result.textContent='Essaie encore !';
+  document.getElementById('result').textContent=
+
+  '❌ Pas tout à fait. Bonne réponse : '+
+
+  quizzes[language][(questionIndex-1)%quizzes[language].length].a[correct];
 
  }
 
+ localStorage.setItem('polygo_points',points);
+
+ localStorage.setItem('polygo_total',total);
+
+ updateScore();
+
+ document.querySelectorAll('#answers button').forEach(b=>b.disabled=true);
+
 }
+
+updateScore();
 
 </script>
 
